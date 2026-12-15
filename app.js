@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const pad = $('pad'), poster = $('poster');
 const EXPORT_W = 3000, EXPORT_H = 4000; // 10 x 13.3 in at 300 dpi; under the iOS canvas limit (16.7 Mpx)
 
-const state = { N: 160, mask: presetMask('heart', 160), tool: 'fill', pal: 0, title: 'heart', undo: [], result: null, job: 0 };
+const state = { N: 160, mask: presetMask('heart', 160), tool: 'fill', pal: 0, title: 'heart', undo: [], result: null, job: 0, notice: '' };
 let worker = null, timer = 0, path = null, last = null;
 
 // ---------- drawing pad ----------
@@ -107,7 +107,8 @@ function solve() {
       if (d.empty) { state.result = null; blank(); $('status').textContent = 'Draw a shape to begin.'; return; }
       state.result = d; show(d, false);
       $('png').disabled = false;
-      $('status').textContent = `Exact identity of ${count(d.mask).toLocaleString('en-US')} cells, ${d.W} x ${d.H}, in ${(d.ms / 1000).toFixed(1)} s.`;
+      $('status').textContent = state.notice + `Exact identity of ${count(d.mask).toLocaleString('en-US')} cells, ${d.W} x ${d.H}, in ${(d.ms / 1000).toFixed(1)} s.`;
+      state.notice = '';
       $('hint').hidden = !looksDull(d.mask, d.e, d.W, d.H);
       writeHash();
     }
@@ -162,7 +163,7 @@ $('link').onclick = async () => {
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   const s = q.get('s') && decodeMask(q.get('s'));
-  if (q.get('s') && !s) $('status').textContent = 'That link is damaged, so here is a heart instead.';
+  if (q.get('s') && !s) state.notice = 'That link was damaged, so here is a heart instead. ';
   if (s) {
     state.N = s.N === 256 ? 256 : 160; state.mask = s.N === state.N ? s.mask : rescale(s.mask, s.N, state.N);
     state.title = (q.get('t') || 'my shape').slice(0, 24);

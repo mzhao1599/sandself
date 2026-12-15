@@ -2,7 +2,7 @@
 
 // c: colours for 0, 1, 2, 3 grains. Value 2 usually covers the most area (flat middles), so it gets the calm colour.
 export const PALETTES = [
-  { name: 'Riso', bg: '#f8f3e9', ink: '#1f2a44', soft: '#6b6f7b', c: ['#1f2a44', '#2e86ab', '#f2c14e', '#e4572e'] },
+  { name: 'Riso', bg: '#f8f3e9', ink: '#1f2a44', soft: '#6b6f7b', c: ['#1f2a44', '#2e86ab', '#f2c14e', '#c8324b'] },
   { name: 'Night', bg: '#0f1626', ink: '#f3efe6', soft: '#9aa3b5', c: ['#f3efe6', '#e0a458', '#24395c', '#6fb1d6'] },
   { name: 'Blossom', bg: '#fff8f5', ink: '#3d1f3d', soft: '#8a6a7f', c: ['#3d1f3d', '#c25b8b', '#f6d0d6', '#8e3b63'] },
   { name: 'Forest', bg: '#f4f2ea', ink: '#1b3022', soft: '#66705f', c: ['#1b3022', '#c9a227', '#9cbf6b', '#3f6b3a'] },
