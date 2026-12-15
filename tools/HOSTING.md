@@ -1,7 +1,7 @@
-# Hosting Mirrorlie
+# Hosting Sandself
 
-Mirrorlie is a static site with no server code and no uploads: drawings, the solid, the files and the clip are all
-made in the browser. `node tools/release.mjs` builds `dist/`. Upload `dist/` as is. `bash tools/deploy.sh` publishes
+Sandself is a static site with no server code and no uploads: the drawing, the sandpile solve (a Web Worker) and the
+poster PNG are all made in the browser. Share links carry the shape in the #fragment, which never reaches the host. `node tools/release.mjs` builds `dist/`. Upload `dist/` as is. `bash tools/deploy.sh` publishes
 to GitHub Pages (repo `mzhao1599/sandself`, branch `gh-pages`), served at https://maxzhao.us/sandself/.
 
 ## Releases
@@ -31,15 +31,13 @@ not GitHub Pages'.
 
 ## Outside requests
 
-- three.js from `cdn.jsdelivr.net`, pinned to 0.170.0 (see the import map in `index.html`). If it can't load, the
-  3D view says so; drawing and the STL / 3MF downloads still work.
-- mp4-muxer 5.2.2 from `cdn.jsdelivr.net`, loaded only when making the share clip in a browser with WebCodecs H.264.
-  Without it the clip falls back to MediaRecorder (WebM), then to a zip of PNG frames.
+None. Every file is served from this site.
 
 ## Local
 
 - dev: `python3 tools/serve.py 8840` (no-cache on code, the `?v=` import map)
-- release check: `node tools/release.mjs --out /tmp/ml-dist --ledger /tmp/ml-ledger.json && python3 tools/serve.py 8841 /tmp/ml-dist --prod`
+- release check: `node tools/release.mjs --out /tmp/ss-dist --ledger /tmp/ss-ledger.json && python3 tools/serve.py 8841 /tmp/ss-dist --prod`
   (a scratch `--ledger` keeps a test build from recording the VERSION in `tools/releases.json`)
-- tests: `node test/fuzz.mjs`, `node test/accuracy.mjs`, `node test/release.mjs`
-- `?og` turns the page into the 1200 x 630 social card, for `og.png` from a headless screenshot.
+- tests: `node test/identity.mjs`, `node test/fuzz.mjs`, `node test/release.mjs`
+- `?og` turns the page into the 1200 x 630 social card; `og.png` is a headless screenshot of it. It is one card for
+  every link: a static host cannot draw a card per shared shape.
