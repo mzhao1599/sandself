@@ -21,7 +21,7 @@ export function encodeMask(mask, N) {
     }
     putVar(out, run);
   }
-  let s = ''; for (const b of out) s += String.fromCharCode(b);
+  let s = ''; for (const byte of out) s += String.fromCharCode(byte);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
