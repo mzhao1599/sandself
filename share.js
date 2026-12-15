@@ -3,20 +3,19 @@
 // lengths over the box row by row, alternating empty / filled, starting with empty. The poster is computed again from
 // the mask, so the link is exact on every device (typed text is not sent: fonts differ between devices).
 
+import { bbox } from './sandpile.js';
+
 const FORMAT = 1, MAXN = 256;
 
 function putVar(out, v) { while (v >= 128) { out.push((v & 127) | 128); v >>>= 7; } out.push(v); }
 
 export function encodeMask(mask, N) {
-  let x0 = N, y0 = N, x1 = -1, y1 = -1;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (mask[y * N + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const out = [FORMAT]; putVar(out, N);
-  if (x1 < 0) { putVar(out, 0); putVar(out, 0); putVar(out, 0); putVar(out, 0); }
+  const b = bbox(mask, N, N), out = [FORMAT]; putVar(out, N);
+  if (!b) for (let k = 0; k < 4; k++) putVar(out, 0);
   else {
-    const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    for (const v of [x0, y0, w, h]) putVar(out, v);
+    for (const v of [b.x0, b.y0, b.w, b.h]) putVar(out, v);
     let cur = 0, run = 0;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    for (let y = b.y0; y < b.y0 + b.h; y++) for (let x = b.x0; x < b.x0 + b.w; x++) {
       const v = mask[y * N + x] ? 1 : 0;
       if (v === cur) run++; else { putVar(out, run); cur = v; run = 1; }
     }

@@ -49,7 +49,7 @@ export function stab(a, mask, W, H) {
 }
 
 export function identityPlain(mask, W, H) {
-  const s = unpad((() => { const P = pad(mask, W, H, 6); stabPadded(P, W + 2); return P; })(), mask, W, H);
+  const P = pad(mask, W, H, 6); stabPadded(P, W + 2); const s = unpad(P, mask, W, H);
   const b = new Int32Array(W * H); for (let i = 0; i < W * H; i++) if (mask[i]) b[i] = 6 - s[i];
   return Uint8Array.from(stab(b, mask, W, H));
 }

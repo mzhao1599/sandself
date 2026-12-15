@@ -13,15 +13,11 @@ const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
 
 // The pile as a W x H image (outside the shape is transparent).
 export function pileCanvas(e, mask, W, H, pal) {
-  const cv = new OffscreenCanvasOr(W, H), ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+  const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
   const cols = pal.c.map(hex);
   for (let i = 0; i < W * H; i++) if (mask[i]) { const c = cols[e[i]]; img.data.set([c[0], c[1], c[2], 255], i * 4); }
   ctx.putImageData(img, 0, 0);
   return cv;
-}
-function OffscreenCanvasOr(w, h) {
-  if (typeof document !== 'undefined') return Object.assign(document.createElement('canvas'), { width: w, height: h });
-  return new OffscreenCanvas(w, h);
 }
 
 // Draw a pile scaled by an integer factor, centred in the box (bx, by, bw, bh). Returns the scale used.

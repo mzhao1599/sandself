@@ -8,17 +8,18 @@ const pad = $('pad'), poster = $('poster');
 const EXPORT_W = 3000, EXPORT_H = 4000; // 10 x 13.3 in at 300 dpi; under the iOS canvas limit (16.7 Mpx)
 
 const state = { N: 160, mask: presetMask('heart', 160), tool: 'fill', pal: 0, title: 'heart', undo: [], result: null, job: 0, notice: '' };
-let worker = null, timer = 0, path = null, last = null;
+let worker = null, timer = 0, path = null, last = null, padImg = null;
+const padOff = document.createElement('canvas');
 
 // ---------- drawing pad ----------
 function drawPad() {
   const r = pad.getBoundingClientRect(), dpr = devicePixelRatio || 1, px = Math.round(r.width * dpr);
   if (pad.width !== px) { pad.width = px; pad.height = px; }
-  const ctx = pad.getContext('2d'), N = state.N, img = new ImageData(N, N);
-  for (let i = 0; i < N * N; i++) if (state.mask[i]) img.data.set([31, 42, 68, 255], i * 4);
-  const off = Object.assign(document.createElement('canvas'), { width: N, height: N });
-  off.getContext('2d').putImageData(img, 0, 0);
-  ctx.clearRect(0, 0, px, px); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, px, px);
+  const ctx = pad.getContext('2d'), N = state.N;
+  if (padImg?.width !== N) { padImg = new ImageData(N, N); padOff.width = padOff.height = N; }
+  for (let i = 0; i < N * N; i++) padImg.data.set(state.mask[i] ? [31, 42, 68, 255] : [0, 0, 0, 0], i * 4);
+  padOff.getContext('2d').putImageData(padImg, 0, 0);
+  ctx.clearRect(0, 0, px, px); ctx.imageSmoothingEnabled = false; ctx.drawImage(padOff, 0, 0, px, px);
   if (path && path.length > 1) {
     ctx.strokeStyle = '#c8452b'; ctx.lineWidth = 2 * dpr; ctx.beginPath();
     path.forEach(([x, y], k) => ctx[k ? 'lineTo' : 'moveTo'](x * px / N, y * px / N)); ctx.stroke();
@@ -26,6 +27,7 @@ function drawPad() {
 }
 const cell = ev => { const r = pad.getBoundingClientRect(); return [(ev.clientX - r.left) * state.N / r.width, (ev.clientY - r.top) * state.N / r.height]; };
 const brushR = () => +$('size').value * state.N / 160 / 2;
+const paint = () => (state.tool === 'erase' ? 0 : 1);
 function pushUndo() { state.undo.push(state.mask.slice()); if (state.undo.length > 40) state.undo.shift(); }
 
 pad.addEventListener('pointerdown', ev => {
@@ -33,14 +35,14 @@ pad.addEventListener('pointerdown', ev => {
   pad.setPointerCapture(ev.pointerId); pushUndo(); state.title = 'my shape';
   last = cell(ev);
   if (state.tool === 'fill') path = [last];
-  else stroke(state.mask, state.N, ...last, ...last, brushR(), state.tool === 'brush' ? 1 : 0);
+  else stroke(state.mask, state.N, ...last, ...last, brushR(), paint());
   drawPad();
 });
 pad.addEventListener('pointermove', ev => {
   if (!last) return;
   const p = cell(ev);
   if (state.tool === 'fill') path.push(p);
-  else stroke(state.mask, state.N, ...last, ...p, brushR(), state.tool === 'brush' ? 1 : 0);
+  else stroke(state.mask, state.N, ...last, ...p, brushR(), paint());
   last = p; drawPad();
 });
 const up = () => {
