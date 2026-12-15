@@ -1,5 +1,5 @@
 import { PRESETS, presetMask, stroke, fillPath, rescale } from './shapes.js';
-import { encodeMask, decodeMask } from './share.js';
+import { encodeMask, cleanTitle, parseHash } from './share.js';
 import { PALETTES, pileCanvas, drawPoster, drawPile } from './poster.js';
 import { looksDull } from './sandpile.js';
 
@@ -29,11 +29,11 @@ function drawPad() {
 const cell = ev => { const r = pad.getBoundingClientRect(); return [(ev.clientX - r.left) * state.N / r.width, (ev.clientY - r.top) * state.N / r.height]; };
 const brushR = () => +$('size').value * state.N / 160 / 2;
 const paint = () => (state.tool === 'erase' ? 0 : 1);
-function pushUndo() { state.undo.push(state.mask.slice()); if (state.undo.length > 40) state.undo.shift(); }
+function pushUndo() { state.undo.push({ mask: state.mask.slice(), title: state.title }); if (state.undo.length > 40) state.undo.shift(); }
 
 pad.addEventListener('pointerdown', ev => {
   if (ev.button > 0) return;
-  pad.setPointerCapture(ev.pointerId); pushUndo(); state.title = 'my shape';
+  pad.setPointerCapture(ev.pointerId); pushUndo(); state.title = 'my shape'; invalidate();
   last = cell(ev);
   if (state.tool === 'fill') path = [last];
   else stroke(state.mask, state.N, ...last, ...last, brushR(), paint());
@@ -57,7 +57,12 @@ document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   state.tool = b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(o => o.setAttribute('aria-pressed', o === b));
 });
-$('undo').onclick = () => { if (state.undo.length) { state.mask = state.undo.pop(); if (state.mask.length !== state.N ** 2) state.mask = rescale(state.mask, Math.sqrt(state.mask.length), state.N); drawPad(); solveSoon(); } };
+$('undo').onclick = () => {
+  if (!state.undo.length) return;
+  const u = state.undo.pop(); state.mask = u.mask; state.title = u.title;
+  if (state.mask.length !== state.N ** 2) state.mask = rescale(state.mask, Math.sqrt(state.mask.length), state.N);
+  drawPad(); solveSoon();
+};
 $('clear').onclick = () => { pushUndo(); state.mask = new Uint8Array(state.N ** 2); state.title = 'my shape'; drawPad(); solveSoon(); };
 
 for (const name of Object.keys(PRESETS)) {
@@ -92,11 +97,13 @@ document.querySelectorAll('[data-box]').forEach(b => b.onclick = () => {
 });
 function boxUI() {
   document.querySelectorAll('[data-box]').forEach(o => o.setAttribute('aria-pressed', +o.dataset.box === state.N));
-  $('boxNote').textContent = state.N === 256 ? 'Finer detail: a few seconds on a laptop, maybe 10-20 s on a phone.' : 'Fast everywhere.';
+  $('boxNote').textContent = state.N === 256 ? 'Finer detail: a few seconds on a laptop, up to about 25 s on a slow phone.' : 'Fast everywhere.';
 }
 
 // ---------- solving ----------
-function solveSoon(ms = 250) { clearTimeout(timer); timer = setTimeout(solve, ms); }
+// Any edit: the old poster no longer matches the pad, so it can't be downloaded and a still-running old job is ignored.
+function invalidate() { state.result = null; state.job++; $('png').disabled = true; }
+function solveSoon(ms = 250) { invalidate(); clearTimeout(timer); timer = setTimeout(solve, ms); }
 function solve() {
   if (worker) worker.terminate(); // a new shape cancels the old job
   const url = new URL('./worker.js', import.meta.url);
@@ -109,7 +116,7 @@ function solve() {
     else if (d.kind === 'preview') { show(d, true); }
     else if (d.kind === 'done') {
       setBar(1); worker.terminate(); worker = null;
-      if (d.empty) { state.result = null; blank(); $('status').textContent = 'Draw a shape to begin.'; return; }
+      if (d.empty) { state.result = null; blank(); clearHash(); $('status').textContent = 'Draw a shape to begin.'; return; }
       state.result = d; show(d, false);
       $('png').disabled = false;
       $('status').textContent = state.notice + `Exact identity of ${count(d.mask).toLocaleString('en-US')} cells, ${d.W} x ${d.H}, in ${(d.ms / 1000).toFixed(1)} s.`;
@@ -129,7 +136,7 @@ function blank() {
 }
 function show(d, preview) {
   const p = PALETTES[state.pal];
-  drawPoster(poster, pileCanvas(d.e, d.mask, d.W, d.H, p), p, { title: state.title, cells: count(d.mask) });
+  drawPoster(poster, pileCanvas(d.e, d.mask, d.W, d.H, p), p, { title: state.title, cells: count(d.mask), preview }); // a preview is a coarser copy: no cell count, no identity caption
   $('tag').textContent = preview ? 'Quick preview of a coarser copy. The exact poster is coming…' : '';
 }
 
@@ -156,8 +163,9 @@ $('png').onclick = () => {
     $('status').textContent = `Poster saved: ${EXPORT_W} x ${EXPORT_H} px (prints sharp at 10 x 13 in).`;
   }, 'image/png');
 };
+function clearHash() { history.replaceState(null, '', location.pathname + location.search); }
 function writeHash() {
-  const t = state.title && state.title !== 'my shape' ? '&t=' + encodeURIComponent(state.title.slice(0, 24)) : '';
+  const title = cleanTitle(state.title), t = title && title !== 'my shape' ? '&t=' + encodeURIComponent(title) : '';
   history.replaceState(null, '', `#s=${encodeMask(state.mask, state.N)}&p=${state.pal}${t}`);
 }
 $('link').onclick = async () => {
@@ -166,15 +174,14 @@ $('link').onclick = async () => {
   catch { $('status').textContent = 'Copy this page address to share the poster.'; }
 };
 function readHash() {
-  const q = new URLSearchParams(location.hash.slice(1));
-  const s = q.get('s') && decodeMask(q.get('s'));
-  if (q.get('s') && !s) state.notice = 'That link was damaged, so here is a heart instead. ';
-  if (s) {
-    state.N = s.N === 256 ? 256 : 160; state.mask = s.N === state.N ? s.mask : rescale(s.mask, s.N, state.N);
-    state.title = (q.get('t') || 'my shape').slice(0, 24);
-    boxUI();
+  const h = parseHash(location.hash, PALETTES.length);
+  if (h.shape) {
+    state.N = h.shape.N; state.mask = h.shape.from === state.N ? h.shape.mask : rescale(h.shape.mask, h.shape.from, state.N);
+    state.title = h.shape.title; boxUI();
+  } else if (h.damaged) { // a damaged link still loads something real: the heart, in the current box
+    state.mask = presetMask('heart', state.N); state.title = 'heart'; state.notice = 'That link was damaged, so here is a heart instead. ';
   }
-  const p = +q.get('p'); if (p >= 0 && p < PALETTES.length) state.pal = p | 0;
+  if (h.pal !== null) state.pal = h.pal;
   document.querySelectorAll('#swatches button').forEach((o, k) => o.setAttribute('aria-pressed', k === state.pal));
 }
 

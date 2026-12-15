@@ -52,3 +52,19 @@ export function decodeMask(str) {
     return p === bin.length ? { mask, N } : null;
   } catch { return null; }
 }
+
+// Titles: at most 24 code points (never half an emoji), no control, bidi or lone-surrogate characters.
+export function cleanTitle(t) {
+  const clean = String(t ?? '').replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, '').replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+  return Array.from(clean).slice(0, 24).join('').trim();
+}
+
+// A page address fragment -> what the page should load. Never throws.
+// { damaged, shape: { N, mask, title } | null, pal: number | null }
+export function parseHash(hash, nPalettes) {
+  const q = new URLSearchParams(String(hash).replace(/^#/, ''));
+  const enc = q.get('s'), s = enc && decodeMask(enc), p = q.get('p');
+  const pal = p !== null && /^\d+$/.test(p) && +p < nPalettes ? +p : null;
+  if (!s) return { damaged: !!enc, shape: null, pal };
+  return { damaged: false, shape: { N: s.N === 256 ? 256 : 160, from: s.N, mask: s.mask, title: cleanTitle(q.get('t')) || 'my shape' }, pal };
+}

@@ -38,6 +38,6 @@ None. Every file is served from this site.
 - dev: `python3 tools/serve.py 8840` (no-cache on code, the `?v=` import map)
 - release check: `node tools/release.mjs --out /tmp/ss-dist --ledger /tmp/ss-ledger.json && python3 tools/serve.py 8841 /tmp/ss-dist --prod`
   (a scratch `--ledger` keeps a test build from recording the VERSION in `tools/releases.json`)
-- tests: `node test/identity.mjs`, `node test/fuzz.mjs`, `node test/release.mjs`
+- tests: `node test/identity.mjs`, `node test/fuzz.mjs`, `node test/release.mjs`, `node test/links.mjs`
 - `?og` turns the page into the 1200 x 630 social card; `og.png` is a headless screenshot of it. It is one card for
   every link: a static host cannot draw a card per shared shape.

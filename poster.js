@@ -36,7 +36,8 @@ export function drawPoster(cv, pile, pal, info) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = pal.ink;
   ctx.font = `600 ${Math.round(w * 0.06)}px Georgia, "Times New Roman", serif`;
-  ctx.fillText(info.title || 'my shape', w / 2, h * 0.79, w - 2 * m);
+  ctx.fillText(info.preview ? `${info.title || 'my shape'} (preview)` : (info.title || 'my shape'), w / 2, h * 0.79, w - 2 * m);
+  if (info.preview) return;
   ctx.fillStyle = pal.soft;
   ctx.font = `${Math.round(w * 0.024)}px Georgia, "Times New Roman", serif`;
   ctx.fillText(`the sandpile identity of this shape: ${info.cells.toLocaleString('en-US')} cells`, w / 2, h * 0.845, w - 2 * m);

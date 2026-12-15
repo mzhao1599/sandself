@@ -102,11 +102,12 @@ footer a { color: inherit; }
       <p>Picture your shape as a grid of squares, each holding a few grains of sand. A square with 4 or more grains is
       unstable: it tips one grain to each neighbour, and grains that fall off the edge are gone. Keep tipping until
       nothing can move and the pile is stable.</p>
-      <p>Among all the stable piles on your shape there is exactly one special pattern: add it to any stable pile
-      that can come back (mathematicians call these <i>recurrent</i>), let it settle, and you get the very same pile back.
-      It is the "zero" of the shape's sandpile group. Nobody draws it; the shape decides it, and every square on this
+      <p>Some stable piles can come back after you pour more sand on and let it settle
+      (mathematicians call these <i>recurrent</i>; you get one by over-filling a pile and letting it settle). Among those
+      there is exactly one that acts like zero: add it to any recurrent pile, let it settle, and you get that pile back
+      unchanged. That one is the identity of the shape's sandpile group. Nobody draws it; the shape decides it, and every square on this
       poster is computed exactly (colour = 0, 1, 2 or 3 grains).</p>
-      <p>Change one square of the shape and the whole pattern changes.</p>
+      <p>Change the shape and much of the pattern changes.</p>
     </details>
   </section>
 </main>
@@ -115,7 +116,7 @@ footer a { color: inherit; }
 // Versioned module URLs: bump VERSION on every deploy. Every module in MODULES loads as name.js?v=VERSION through
 // the import map, so a page never mixes files from two deploys. tools/release.mjs sets RELEASE = true in
 // dist/index.html: a release keeps every file under r/<VERSION>/, so relative imports stay inside one deploy by path.
-const VERSION = '2026-12-15.1';
+const VERSION = '2026-12-15.2';
 const RELEASE = false;
 const MODULES = ['app', 'sandpile', 'shapes', 'share', 'poster'];
 function oops(err) {
