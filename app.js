@@ -17,7 +17,8 @@ function drawPad() {
   if (pad.width !== px) { pad.width = px; pad.height = px; }
   const ctx = pad.getContext('2d'), N = state.N;
   if (padImg?.width !== N) { padImg = new ImageData(N, N); padOff.width = padOff.height = N; }
-  for (let i = 0; i < N * N; i++) padImg.data.set(state.mask[i] ? [31, 42, 68, 255] : [0, 0, 0, 0], i * 4);
+  const px32 = new Uint32Array(padImg.data.buffer), ink = new Uint32Array(Uint8Array.of(31, 42, 68, 255).buffer)[0];
+  for (let i = 0; i < N * N; i++) px32[i] = state.mask[i] ? ink : 0;
   padOff.getContext('2d').putImageData(padImg, 0, 0);
   ctx.clearRect(0, 0, px, px); ctx.imageSmoothingEnabled = false; ctx.drawImage(padOff, 0, 0, px, px);
   if (path && path.length > 1) {
@@ -111,7 +112,7 @@ function solve() {
       $('png').disabled = false;
       $('status').textContent = state.notice + `Exact identity of ${count(d.mask).toLocaleString('en-US')} cells, ${d.W} x ${d.H}, in ${(d.ms / 1000).toFixed(1)} s.`;
       state.notice = '';
-      $('hint').hidden = !looksDull(d.mask, d.e, d.W, d.H);
+      $('hint').hidden = !looksDull(d.mask, d.e, d.W, d.H, state.N / 40);
       writeHash();
     }
   };
@@ -193,6 +194,7 @@ async function socialCard() {
 if (new URLSearchParams(location.search).has('og')) socialCard();
 else {
   readHash(); drawPad(); solveSoon(0);
+  addEventListener('hashchange', () => { readHash(); drawPad(); solveSoon(0); }); // a link opened in this tab (replaceState never fires it)
   new ResizeObserver(() => drawPad()).observe(pad);
   window.sandself = state; // for tests and the curious
 }

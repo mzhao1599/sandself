@@ -145,7 +145,8 @@ export function shrink(mask, W, H, S) {
 
 // "Draw it thicker": true when the poster would be nearly one colour AND the shape is thin. A thick disc is also
 // mostly one colour (a big flat square in the middle) but is rich at the edge, so colour share alone is not enough.
-export function looksDull(mask, e, W, H) {
+// thin: the deepest a cell may sit from the edge (the page passes box / 40, i.e. the default brush, 4 cells at 160).
+export function looksDull(mask, e, W, H, thin = 4) {
   const c = [0, 0, 0, 0]; let area = 0, maxDepth = 0;
   const dist = new Int32Array(W * H); // chessboard distance to the outside, two passes
   for (let pass = 0; pass < 2; pass++) for (let k = 0; k < W * H; k++) {
@@ -157,5 +158,5 @@ export function looksDull(mask, e, W, H) {
   }
   for (let i = 0; i < W * H; i++) if (mask[i]) { area++; c[e[i]]++; if (dist[i] > maxDepth) maxDepth = dist[i]; }
   if (!area) return false;
-  return Math.max(...c) / area >= 0.75 && maxDepth <= 4;
+  return Math.max(...c) / area >= 0.75 && maxDepth <= thin;
 }

@@ -40,7 +40,7 @@ export function drawPoster(cv, pile, pal, info) {
   ctx.fillStyle = pal.soft;
   ctx.font = `${Math.round(w * 0.024)}px Georgia, "Times New Roman", serif`;
   ctx.fillText(`the sandpile identity of this shape: ${info.cells.toLocaleString('en-US')} cells`, w / 2, h * 0.845, w - 2 * m);
-  ctx.fillText('add it to any stable pile on the shape and that pile comes back unchanged', w / 2, h * 0.88, w - 2 * m);
+  ctx.fillText('add it to any recurrent pile on the shape and that pile comes back unchanged', w / 2, h * 0.88, w - 2 * m);
   ctx.font = `${Math.round(w * 0.02)}px ui-monospace, Menlo, monospace`;
   ctx.fillText('maxzhao.us/sandself', w / 2, h - m * 0.6, w - 2 * m);
 }
