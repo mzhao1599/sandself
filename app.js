@@ -88,10 +88,12 @@ $('wordForm').onsubmit = ev => {
 document.querySelectorAll('[data-box]').forEach(b => b.onclick = () => {
   const N = +b.dataset.box; if (N === state.N) return;
   state.mask = rescale(state.mask, state.N, N); state.N = N;
-  document.querySelectorAll('[data-box]').forEach(o => o.setAttribute('aria-pressed', o === b));
-  $('boxNote').textContent = N === 256 ? 'Finer detail: a few seconds on a laptop, maybe 10-20 s on a phone.' : 'Fast everywhere.';
-  drawPad(); solveSoon(0);
+  boxUI(); drawPad(); solveSoon(0);
 });
+function boxUI() {
+  document.querySelectorAll('[data-box]').forEach(o => o.setAttribute('aria-pressed', +o.dataset.box === state.N));
+  $('boxNote').textContent = state.N === 256 ? 'Finer detail: a few seconds on a laptop, maybe 10-20 s on a phone.' : 'Fast everywhere.';
+}
 
 // ---------- solving ----------
 function solveSoon(ms = 250) { clearTimeout(timer); timer = setTimeout(solve, ms); }
@@ -170,7 +172,7 @@ function readHash() {
   if (s) {
     state.N = s.N === 256 ? 256 : 160; state.mask = s.N === state.N ? s.mask : rescale(s.mask, s.N, state.N);
     state.title = (q.get('t') || 'my shape').slice(0, 24);
-    document.querySelectorAll('[data-box]').forEach(o => o.setAttribute('aria-pressed', +o.dataset.box === state.N));
+    boxUI();
   }
   const p = +q.get('p'); if (p >= 0 && p < PALETTES.length) state.pal = p | 0;
   document.querySelectorAll('#swatches button').forEach((o, k) => o.setAttribute('aria-pressed', k === state.pal));
