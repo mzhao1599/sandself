@@ -86,7 +86,7 @@ document.querySelectorAll('[data-box]').forEach(b => b.onclick = () => {
   const N = +b.dataset.box; if (N === state.N) return;
   state.mask = rescale(state.mask, state.N, N); state.N = N;
   document.querySelectorAll('[data-box]').forEach(o => o.setAttribute('aria-pressed', o === b));
-  $('boxNote').textContent = N === 256 ? 'Finer detail. About 1-4 s here; up to 15-20 s on a phone.' : 'Fast everywhere.';
+  $('boxNote').textContent = N === 256 ? 'Finer detail: a few seconds on a laptop, maybe 10-20 s on a phone.' : 'Fast everywhere.';
   drawPad(); solveSoon(0);
 });
 
